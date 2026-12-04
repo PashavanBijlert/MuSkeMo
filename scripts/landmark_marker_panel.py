@@ -60,9 +60,11 @@ class CreateLandmarkOperator(Operator):
                     self.report({'WARNING'}, "A parent BODY was created for the selected mesh with the '" + target_obj.name + "_pbody' and placed at the origin. Landmarks will be attached to that newly created body")
                 
                 else:    
-                    self.report({'WARNING'}, "The landmark was attached to the target mesh's parent body '" + target_obj.name + "_pbody'.")
-                
+
                     target_obj = target_obj.parent
+                    self.report({'WARNING'}, "The landmark was attached to the target mesh's parent body '" + target_obj.name + "'.")
+                
+                   
 
             elif target_obj['MuSkeMo_type'] == 'GEOM_PRIMITIVE':
 
