@@ -819,6 +819,16 @@ The MuSkeMo.zip release contains a folder named MuSkeMo utlities, which includes
 The Matlab script "MuSkeMo\_to\_OpenSim.m" converts your MuSkeMo outputs to an OpenSim model. You must have the \href{https://opensimconfluence.atlassian.net/wiki/spaces/OpenSim/pages/53089380/Scripting+with+Matlab}{OpenSim Matlab API} installed, and "CreateOpenSimModelFunc.m" must be in the same directory. The script provides a graphical user interface that lets you select MuSkeMo-created csv files of the model components. It is possible to create a model using global model definitions (optional local frames are ignored, and position/orientation in parent and child are both set to the global position and orientation). It also possible to construct a model using local model definitions. This requires the user to assign a  \texttt{local\_frame} to each body. 
 
 
+\subsubsection{Anatomical reference frames}
+
+This folder contains Python scripts (to be run in Blender's script editor) that automatically generate anatomical reference frames (or anatomical coordinate systems; ACS). Both expect that the landmarks are already created in the scene, and follow a specific naming convention. Currently, there are two examples:
+
+
+\begin{itemize}
+\item{ISB shoulder ACS.} This example reconstructs the shoulder frames as defined in \cite{wuISBRecommendationDefinitions2005}. This example is more limited - it repositions existing frames in the scene, but does not create them if they don't already exist. See next example for frame creation.
+\item{Amsterdam Foot Model ACS.} This example generates the frames as defined in the ``Amsterdam Foot Model'' \cite{schalligAmsterdamFootModel2022}. The frames do not need to exist yet, the script creates them using the MuSkeMo's api.
+\end{itemize}
+
 \subsubsection{Fitting muscle lines of action}
 It can be useful to fit a curve to a 3D mesh of a muscle, for instance, acquired via DICE-CT scanning or surface scanning. "MuscleLineOfActionFitter.py" is a rudimentary fitting tool. It is not currently built into MuSkeMo yet, but the script can be opened in a Blender scene via the script editor. The user must fill in the target muscle name in the script, and ensure that two objects named 'origin' and 'insertion' are present in the scene. You can set the desired resolution.
 

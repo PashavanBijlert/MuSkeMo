@@ -227,6 +227,8 @@ class MeshFromSelectionOperator(Operator):
         # Copy full transform (parent-safe)
         new_obj.matrix_world = obj.matrix_world.copy()
 
+        
+
         return {'FINISHED'}
     
 class FitSphereGeomOperator(Operator):
