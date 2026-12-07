@@ -157,6 +157,26 @@ class MeshFromSelectionOperator(Operator):
         )
 
     def execute(self, context):
+        
+        collection_name = 'Selected mesh portions' 
+        
+        #check if the collection name exists, and if not create it
+        if collection_name not in bpy.data.collections:
+            bpy.data.collections.new(collection_name)
+            #If the collection didn't even exist yet, we're probably starting from scratch. Turn off the object children filter to help the user.
+            bpy.ops.muskemo.set_child_visibility_outliner()
+    
+            
+        coll = bpy.data.collections[collection_name] #Collection which will recieve the joints
+    
+        if collection_name not in bpy.context.scene.collection.children:       #if the collection is not yet in the scene
+            bpy.context.scene.collection.children.link(coll)     #add it to the scene
+        
+        #Make sure the "joints" collection is active
+        bpy.context.view_layer.active_layer_collection = bpy.context.view_layer.layer_collection.children[collection_name]
+        
+    
+        
         obj = context.edit_object
         mesh = obj.data
 
