@@ -14,6 +14,27 @@ import bmesh
 
 from .. import VIEW3D_PT_MuSkeMo  #the class in which all panels will be placed
     
+#### Functions shared by everything in this script
+
+ ## Ensure the correct collection is active, and if it doesn't exist yet, create it.
+def create_or_select_active_collection(collection_name):
+    
+    #check if the collection name exists, and if not create it
+    if collection_name not in bpy.data.collections:
+        bpy.data.collections.new(collection_name)
+        #If the collection didn't even exist yet, we're probably starting from scratch. Turn off the object children filter to help the user.
+        bpy.ops.muskemo.set_child_visibility_outliner()
+
+        
+    coll = bpy.data.collections[collection_name] #Collection which will recieve the joints
+
+    if collection_name not in bpy.context.scene.collection.children:       #if the collection is not yet in the scene
+        bpy.context.scene.collection.children.link(coll)     #add it to the scene
+    
+    #Make sure the "joints" collection is active
+    bpy.context.view_layer.active_layer_collection = bpy.context.view_layer.layer_collection.children[collection_name]
+    return
+
 
 #### operators
 
@@ -157,25 +178,8 @@ class MeshFromSelectionOperator(Operator):
         )
 
     def execute(self, context):
-        
-        collection_name = 'Selected mesh portions' 
-        
-        #check if the collection name exists, and if not create it
-        if collection_name not in bpy.data.collections:
-            bpy.data.collections.new(collection_name)
-            #If the collection didn't even exist yet, we're probably starting from scratch. Turn off the object children filter to help the user.
-            bpy.ops.muskemo.set_child_visibility_outliner()
-    
-            
-        coll = bpy.data.collections[collection_name] #Collection which will recieve the joints
-    
-        if collection_name not in bpy.context.scene.collection.children:       #if the collection is not yet in the scene
-            bpy.context.scene.collection.children.link(coll)     #add it to the scene
-        
-        #Make sure the "joints" collection is active
-        bpy.context.view_layer.active_layer_collection = bpy.context.view_layer.layer_collection.children[collection_name]
-        
-    
+
+        create_or_select_active_collection('Selected mesh portions') #create or set active collection
         
         obj = context.edit_object
         mesh = obj.data
@@ -227,7 +231,7 @@ class MeshFromSelectionOperator(Operator):
         # Copy full transform (parent-safe)
         new_obj.matrix_world = obj.matrix_world.copy()
 
-        
+
 
         return {'FINISHED'}
     
@@ -259,7 +263,9 @@ class FitSphereGeomOperator(Operator):
         if obj.type != 'MESH':
             self.report({'ERROR'}, "Selected object with the name '" + obj_name + "' is of the type '" + obj.type + "'. Primitive fitting only works on objects with the type MESH. Operation cancelled")
             return {'FINISHED'}
-        
+
+        create_or_select_active_collection('Fitted objects') #create or set active collection
+               
         verts = obj.data.vertices #vertex coordinates in local frame
         obj_global = obj.matrix_world  #global position of mesh
 
@@ -402,6 +408,8 @@ class FitSphereLSOperator(Operator):
         if obj.type != 'MESH':
             self.report({'ERROR'}, "Selected object with the name '" + obj_name + "' is of the type '" + obj.type + "'. Primitive fitting only works on objects with the type MESH. Operation cancelled")
             return {'FINISHED'}
+
+        create_or_select_active_collection('Fitted objects') #create or set active collection
         
         verts = obj.data.vertices #vertex coordinates in local frame
         obj_global = obj.matrix_world  #global position of mesh
@@ -518,7 +526,9 @@ class FitCylinderOperator(Operator):
         if obj.type != 'MESH':
             self.report({'ERROR'}, "Selected object with the name '" + obj_name + "' is of the type '" + obj.type + "'. Primitive fitting only works on objects with the type MESH. Operation cancelled")
             return {'FINISHED'}
-        
+
+        create_or_select_active_collection('Fitted objects') #create or set active collection
+
         verts = obj.data.vertices #vertex coordinates in local frame
         obj_global = obj.matrix_world  #global position of mesh
 
@@ -702,6 +712,8 @@ class FitEllipsoidOperator(Operator):
         if obj.type != 'MESH':
             self.report({'ERROR'}, "Selected object with the name '" + obj_name + "' is of the type '" + obj.type + "'. Primitive fitting only works on objects with the type MESH. Operation cancelled")
             return {'FINISHED'}
+
+        create_or_select_active_collection('Fitted objects') #create or set active collection
         
         verts = obj.data.vertices #vertex coordinates in local frame
         obj_global = obj.matrix_world  #global position of mesh
@@ -902,6 +914,8 @@ class FitPlaneOperator(Operator):
         if obj.type != 'MESH':
             self.report({'ERROR'}, "Selected object with the name '" + obj_name + "' is of the type '" + obj.type + "'. Primitive fitting only works on objects with the type MESH. Operation cancelled")
             return {'FINISHED'}
+
+        create_or_select_active_collection('Fitted objects') #create or set active collection
         
         verts = obj.data.vertices #vertex coordinates in local frame
         obj_global = obj.matrix_world  #global position of mesh
