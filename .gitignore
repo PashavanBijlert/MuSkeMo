@@ -1,4 +1,4 @@
-__pycache__/__init__.cpython-39.pyc
+__pycache__/*.pyc
 scripts/__pycache__/body_panel.cpython-39.pyc
 scripts/__pycache__/export_panel.cpython-39.pyc
 scripts/__pycache__/inertial_properties_panel.cpython-39.pyc
@@ -29,5 +29,5 @@ MuSkeMo manual/MuSkeMo manual.run.xml
 MuSkeMo manual/MuSkeMo manual.synctex.gz
 MuSkeMo manual/MuSkeMo manual.toc
 **/*.blend1
-__pycache__/__init__.cpython-313.pyc
-__pycache__/__init__.cpython-313.pyc
+**/*.pyc
+

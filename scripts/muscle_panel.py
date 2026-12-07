@@ -318,9 +318,17 @@ class InsertMusclePointOperator(Operator):
         bpy.ops.object.mode_set(mode='OBJECT')
         bpy.ops.object.select_all(action='DESELECT')
                         
-        #Ensure the last two modifiers are always the Visualization and then the bevel modifier
-        n_modifiers = len(obj.modifiers)
-        obj.modifiers.move(n_modifiers-1, insert_after) #new modifiers are placed at the end, index is n_modifiers-1. Place it at the index of the last curve point.
+        # Insert the new Hook immediately after the Hook controlling the preceding curve point
+        previous_point_index = insert_after - 1
+
+        previous_hook_index = next(
+            i for i, mod in enumerate(obj.modifiers)
+            if mod.type == 'HOOK'
+            and previous_point_index in mod.vertex_indices
+        )
+
+        hook_index = obj.modifiers.find(modname)
+        obj.modifiers.move(hook_index, previous_hook_index + 1)
 
         ### restore selection state
         bpy.context.view_layer.objects.active = active_obj
