@@ -44,6 +44,7 @@ class CreateLandmarkOperator(Operator):
         target_obj = sel_obj[0]
 
         create_parent_body = False #if we encounter a mesh without a parent body, this becomes true and we create one
+        attachment_message = ""
 
         if target_obj.get('MuSkeMo_type'): #if it has a MuSkeMo_type, and thus was created by MuSkeMo 
 
@@ -57,7 +58,6 @@ class CreateLandmarkOperator(Operator):
                 if target_obj['Attached to'] == 'no body': #if not attached to a body, we will create a body and attach it automatically
                     
                     create_parent_body = True
-                    self.report({'WARNING'}, "A parent BODY was created for the selected mesh with the '" + target_obj.name + "_pbody' and placed at the origin. Landmarks will be attached to that newly created body")
                 
                 else:    
 
@@ -69,7 +69,7 @@ class CreateLandmarkOperator(Operator):
             elif target_obj['MuSkeMo_type'] == 'GEOM_PRIMITIVE':
 
                 create_parent_body = True
-                self.report({'WARNING'}, "GEOM_PRIMITIVE converted to GEOMETRY. A parent BODY was created for the selected mesh with the '" + target_obj.name + "_pbody' and placed at the origin. Landmarks will be attached to that newly created body")
+                attachment_message = "GEOM_PRIMITIVE converted to GEOMETRY. "
 
                 del target_obj['MuSkeMo_type']
 
@@ -82,16 +82,14 @@ class CreateLandmarkOperator(Operator):
             
             elif not target_obj.parent: #if the mesh has no parent
                 create_parent_body = True
-                self.report({'WARNING'}, "A parent BODY was created for the selected mesh with the '" + target_obj.name + "_pbody' and placed at the origin. Landmarks will be attached to that newly created body")
                 
             elif target_obj.parent.get('MuSkeMo_type')!= 'BODY': #if target mesh's parent object is not a  BODY, throw an error
                 self.report({'ERROR'}, "Selected mesh '" + target_obj.name + "' has a parent that is not a BODY. You must remove the mesh's parent before trying again. Operation cancelled")
                 return {'FINISHED'}
             
             else: #target meshes's parent is a MuSkeMo body, and we make that the target object.
-                self.report({'WARNING'}, "The landmark was attached to the target mesh's parent body '" + target_obj.name + "_pbody'.")
-                
                 target_obj = target_obj.parent
+                self.report({'WARNING'}, f"The landmark was attached to the target mesh's parent body '{target_obj.name}'.")
 
         #if we trigger the creation of a parent body for an unparented mesh, we create a new body, and assign the target_obj
         #as visual geometry, and make the parent body the new target_obj
@@ -99,16 +97,40 @@ class CreateLandmarkOperator(Operator):
 
             from .create_body_func import create_body
 
-            pbodyname = target_obj.name + '_pbody'
+            mesh = target_obj
+            pbodyname = mesh.name + '_pbody'
+            parent_body = bpy.data.objects.get(pbodyname)
 
-            if not pbodyname in bpy.data.objects:
-            
-                create_body(name= pbodyname, size = muskemo.axes_size, self = self)
+            if parent_body is None:
+                create_body(
+                    name=pbodyname,
+                    size=muskemo.axes_size,
+                    self=self,
+                    collection_name=muskemo.body_collection,
+                )
+                parent_body = bpy.data.objects[pbodyname]
+                body_collection = bpy.data.collections[muskemo.body_collection]
+                # Blender can create the body in another collection if the requested layer is excluded.
+                previous_collections = parent_body.users_collection
+                if body_collection not in previous_collections:
+                    body_collection.objects.link(parent_body)
+                    for collection in previous_collections:
+                        collection.objects.unlink(parent_body)
+                parent_description = "new parent body"
+            else:
+                parent_description = "existing parent body"
 
-                target_obj.select_set(True) #select the mesh
-            target_obj = bpy.data.objects[pbodyname] #set the parent body as the target_obj
-            target_obj.select_set(True) #select the parent body. Now a BODY and a mesh are selected
-            bpy.ops.body.attach_visual_geometry() #attach visual geometry
+            mesh.select_set(True)
+            if parent_body.name in context.view_layer.objects:
+                parent_body.select_set(True)
+            # The configured body collection may be hidden, so pass both objects explicitly.
+            with context.temp_override(selected_objects=[mesh, parent_body]):
+                bpy.ops.body.attach_visual_geometry()
+            target_obj = parent_body
+            self.report(
+                {'WARNING'},
+                f"{attachment_message}The landmark will be attached to the {parent_description} '{target_obj.name}'.",
+            )
 
 
         #### All of this should be moved over to a separate creation function
